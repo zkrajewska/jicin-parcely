@@ -1,3 +1,5 @@
+// Parcels are drawn only from this zoom level up.
+// Below it there would be too many of them, so we show only cadastral area outlines.
 const MIN_PARCEL_ZOOM = 16; 
 
 const EMPTY = { type: 'FeatureCollection', features: [] };
@@ -21,6 +23,7 @@ const map = new maplibregl.Map({
     },
 });
 
+// Zoom buttons in the bottom right corner, so they don't overlap the parcel panel.
 map.addControl(new maplibregl.NavigationControl(), 'bottom-right');
 
 map.on('load', () => {

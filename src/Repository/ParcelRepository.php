@@ -6,6 +6,9 @@ namespace App\Repository;
 
 use PDO;
 
+/**
+ * Model: the only place that reads parcels and cadastral areas from the database.
+ */
 final class ParcelRepository
 {
     public function __construct(private PDO $pdo)
@@ -13,6 +16,10 @@ final class ParcelRepository
 
     }
 
+    /**
+     * Finds parcels whose bounding box touches the given rectangle on the map.
+     * Two rectangles overlap when neither is completely left/right/above/below the other.
+     */
     public function findInBoundingBox(float $minLon, float $minLat, float $maxLon, float $maxLat, int $limit): array 
     {
         $statement = $this->pdo->prepare('
@@ -32,6 +39,10 @@ final class ParcelRepository
         return $statement->fetchAll();
     }
 
+     /**
+     * Finds one parcel by its ČÚZK ID, together with the name of its cadastral area.
+     * Returns null when there is no such parcel.
+     */
     public function findById(int $id): ?array
     {
         $statement = $this->pdo->prepare('
@@ -46,6 +57,10 @@ final class ParcelRepository
         return $row === false ? null : $row;
     }
 
+
+    /**
+     * Returns all cadastral areas (code, name and outline).
+     */
     public function findAllAreas(): array
     {
         return $this->pdo->query('SELECT code, name, geometry FROM cadastral_areas')->fetchAll();

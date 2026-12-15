@@ -7,8 +7,13 @@ namespace App\Controller;
 use App\Http\JsonResponse;
 use App\Repository\ParcelRepository;
 
+/**
+ * Controller: reads what the browser asked for, gets the data from the repository
+ * and sends it back as JSON (GeoJSON for map shapes).
+ */
 final class ParcelController
 {
+    /** Never send more parcels than this in one answer, so the map stays fast. */
     private const MAX_PARCELS = 5000;
 
     public function __construct(private ParcelRepository $parcels) 
@@ -16,6 +21,10 @@ final class ParcelController
 
     }
 
+    /**
+     * GET /api/parcels?bbox=minLon,minLat,maxLon,maxLat
+     * Parcels visible in the given part of the map, as a GeoJSON FeatureCollection.
+     */
     public function index(array $query): void
     {
         $bbox = $this->parseBoundingBox($query['bbox'] ?? '');
@@ -36,6 +45,10 @@ final class ParcelController
         JsonResponse::send(['type' => 'FeatureCollection', 'features' => $features]);
     }
 
+     /**
+     * GET /api/parcels/{id}
+     * Details of one parcel.
+     */
     public function show(int $id): void
     {
         $parcel = $this->parcels->findById($id);
@@ -56,6 +69,11 @@ final class ParcelController
         ]);
     }
 
+    /**
+     * GET /api/areas
+     * Outlines of all cadastral areas, as a GeoJSON FeatureCollection.
+     */
+
     public function areas(): void
     {
         $features = array_map(fn (array $row) => [
@@ -68,6 +86,10 @@ final class ParcelController
         JsonResponse::send(['type' => 'FeatureCollection', 'features' => $features]);
     }
 
+    /**
+     * "15.37,50.43,15.40,50.45" -> [15.37, 50.43, 15.40, 50.45]
+     * Returns null if the text is not 4 numbers.
+     */
     private function parseBoundingBox(string $bbox): ?array
     {
         $parts = explode(',', $bbox);

@@ -4,6 +4,9 @@ declare(strict_types= 1);
 
 namespace App\Http;
 
+/**
+ * Sends data to the browser as JSON.
+ */
 final class JsonResponse
 {
     public static function send(array $data, int $status=200): void
