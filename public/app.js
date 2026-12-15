@@ -21,7 +21,7 @@ const map = new maplibregl.Map({
     },
 });
 
-map.addControl(new maplibregl.NavigationControl());
+map.addControl(new maplibregl.NavigationControl(), 'bottom-right');
 
 map.on('load', () => {
     // Cadastral area outlines: loaded once, they are only 5 shapes.

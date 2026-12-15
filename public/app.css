@@ -51,12 +51,21 @@ html, body {
     position: absolute;
     top: 8px;
     right: 8px;
+    width: 32px;
+    height: 32px;
     border: none;
-    background: none;
+    border-radius: 50%;
+    background: #f1f3f5;
+    color: #333;
     font-size: 22px;
+    line-height: 32px;
+    padding: 0;
     cursor: pointer;
 }
 
+#panel-close:hover {
+    background: #dee2e6;
+}
 #panel .note {
     color: #666;
     font-size: 12px;
