@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Parcely – okres Jičín</title>
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.css">
+    <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+    <div id="map"></div>
+ 
+    <!-- Shown when the map is zoomed out too far to draw single parcels. -->
+    <div id="hint">Přibližte mapu pro zobrazení parcel</div>
+ 
+    <!-- Side panel with details of the clicked parcel. Hidden until a click. -->
+    <aside id="panel" hidden>
+        <button id="panel-close" type="button" aria-label="Zavřít">×</button>
+        <h2>Parcela <span id="parcel-label"></span></h2>
+        <dl>
+            <dt>Katastrální území</dt>
+            <dd id="parcel-area"></dd>
+            <dt>Výměra</dt>
+            <dd id="parcel-size"></dd>
+            <dt>ID parcely (ČÚZK)</dt>
+            <dd id="parcel-id"></dd>
+        </dl>
+        <a id="parcel-link" href="#" target="_blank" rel="noopener">Otevřít v Nahlížení do KN →</a>
+        <p class="note">Vlastníci nejsou v otevřených datech, najdete je v Nahlížení do KN.</p>
+    </aside>
+ 
+    <script src="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script>
+    <script src="/app.js"></script>
+</body>
+</html>
+ 

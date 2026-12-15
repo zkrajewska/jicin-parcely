@@ -20,6 +20,7 @@ $controller = new ParcelController(new ParcelRepository($database->connection())
 
 
 $router = new Router();
+$router->get('#^/$#', fn () => readfile(__DIR__ . '/../views/map.html'));
 $router->get('#^/api/parcels$#', fn () => $controller->index($_GET));
 $router->get('#^/api/parcels/(\d+)$#', fn (string $id) => $controller->show((int) $id));
 $router->get('#^/api/areas$#', fn () => $controller->areas());
