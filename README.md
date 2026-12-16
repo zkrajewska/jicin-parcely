@@ -1,10 +1,10 @@
 # Parcel map – Jičín district
 
 A web application that shows cadastral parcels on a map. Clicking a parcel shows its number,
-cadastral area, size and a link to Nahlížení do KN (the official cadastre viewer).
+cadastral area, size and a link to Nahlížení do KN.
 
 Covered cadastral areas: **Jičín** (659541), **Popovice u Jičína** (725838),
-**Radim u Jičína** (737828), **Robousy** (740225) and **Valdice** (776530), 18,020 parcels in total.
+**Radim u Jičína** (737828), **Robousy** (740225) and **Valdice** (776530).
 
 ## Requirements
 
@@ -27,8 +27,6 @@ php -S localhost:8000 -t public public/index.php
 Then open http://localhost:8000. Parcels appear from zoom level 16; when zoomed out,
 only the cadastral area borders are shown.
 
-More areas: `php scripts/download.php <code> <code> …` and run `php scripts/import.php` again.
-Area codes are listed at [cuzk.gov.cz/pusobnost604](https://cuzk.gov.cz/pusobnost604).
 
 ## Structure
 
@@ -141,52 +139,49 @@ conversion.
 
 ## Notebook: decisions
 
-**Data downloaded in advance, not live WFS.** The main requirement is smoothness. Requests
+**Data downloaded in advance** The main requirement is smoothness. Requests
 to the ČÚZK WFS are slow and limited in the number of features, so they would not work for
 a whole area. The data is therefore downloaded once (INSPIRE Cadastral Parcels, ČÚZK ATOM
 service, one ZIP per cadastral area) and the map only queries the local database.
 
-**Data is not in git.** Jičín alone is ~145 MB of XML, and the cadastre changes every day.
+**Data is not in git** Jičín alone is ~145 MB of XML, and the cadastre changes every day.
 Instead of the data, the repository contains `download.php`, which fetches the current version.
 
 **Coordinate system EPSG:4258 (ETRS89), not S-JTSK (EPSG:5514).** Coordinates are in degrees
 and differ from WGS84, which web maps use, by less than 1 m. So no reprojection is needed.
 
-**SQLite, not PostgreSQL/PostGIS.** It is enough for this amount of data, nothing has to be
+**SQLite** It is enough for this amount of data, nothing has to be
 installed, and the project starts with a few commands. Each parcel stores the rectangle
 around it (bounding box) with an index, so the query "what is visible on the map" is fast
 (~20 ms for the whole Valdice area).
 
-**Parcels only from zoom 16, only the visible area is sent.** The browser never receives all
+**Parcels only from zoom 16, only the visible area is sent** The browser never receives all
 18,000 parcels at once. When zoomed out, only the area borders (5 shapes) are shown, so the
 map stays smooth even when the whole territory is visible. When the map is moved quickly,
 the previous request is cancelled (`AbortController`). The server also returns at most 5,000 parcels.
 
-**Plain PHP without a framework, but MVC for the web part.** Router, controller and repository
+**Plain PHP without a framework, but MVC for the web part** Router, controller and repository
 (model) are separated; the view is the map page plus the JSON API. The import is a simple CLI
 script, because MVC solves handling HTTP requests and the import has none.
 Classes live in the `App` namespace and are loaded by Composer (PSR-4).
 
-**Owners are not shown.** They are not in the open data, so each parcel links to Nahlížení do KN.
-
-## Notebook: surprises
+## Notebook: notes
 
 - In GML files in EPSG:4258 the coordinate order is **latitude, longitude**, but GeoJSON and
-  web maps want **longitude, latitude**. They are swapped in one place, right when reading the file.
-- The official INSPIRE schema has a typo: `nationalCadastalZoningReference` (missing "r").
-- The download script worked for a small area (Valdice, 11 MB) but ran out of memory on
-  Jičín (145 MB). It was rewritten to copy files piece by piece (streams). The import avoids
+  web maps want **longitude, latitude**. They are swapped in one place, right when reading the file. Also It was my first experiences, working with GEO datas, what I take as an interesting experience.
+- The download script worked for a small area but ran out of memory on
+  Jičín. It was rewritten to copy files piece by piece  aka streams. The import avoids
   the same problem by design: `XMLReader` reads the file gradually.
 - ČÚZK recently moved from `cuzk.cz` to `cuzk.gov.cz`, so older tutorials have old addresses.
 
 ## Possible improvements with more time
 
 
-- **The whole Jičín district** (all its cadastral areas): just add the codes to `download.php`;
+- **All its cadastral areas": just add the codes to `download.php`;
   for that amount of data an R*Tree index in SQLite or PostGIS would be the better choice.
-- **Land type** (arable land, forest…) and colouring parcels by it: available in the extended
+- **Land type** and colouring parcels by it: available in the extended
   INSPIRE CPX dataset or in RÚIAN VFR.
 - **Search** by parcel number.
-- Automated tests (PHPUnit) for GML reading and for the API.
+- Automated tests such as PHPUnit for GML reading and for the API.
 
 
